@@ -1,0 +1,27 @@
+# Exemple d'automatisation Up.coop — alerte après plus de 5 échecs.
+#
+# Remplacez l'entity_id par celui de votre capteur « Dernière mise à jour
+# Up.coop ». `above: 5` signifie strictement plus de 5 échecs, donc à partir
+# du sixième échec consécutif. L'action utilise une notification persistante ;
+# vous pouvez la remplacer par votre service de notification habituel.
+
+id: up_coop_recovery_failures
+alias: "Up.coop — alerte après plus de 5 échecs de récupération"
+description: "Signale les échecs consécutifs de récupération des soldes Up.coop."
+
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop
+    attribute: consecutive_failures
+    above: 5
+
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "Up.coop — récupération en échec"
+      notification_id: up_coop_recovery_failures
+      message: >-
+        {{ state_attr('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop', 'consecutive_failures') }} échecs consécutifs de récupération.
+        Dernier scan réussi : {{ relative_time(states('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop') | as_datetime) }}.
+
+mode: single

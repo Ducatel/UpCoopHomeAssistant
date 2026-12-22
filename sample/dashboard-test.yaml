@@ -1,0 +1,65 @@
+# Exemple de tableau de bord Up.coop — statut de la récupération.
+#
+# Remplacez `sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop` par
+# l'entity_id de votre capteur « Dernière mise à jour Up.coop ». L'entity_id
+# dépend du code CESU et des noms traduits de votre installation.
+#
+# Le capteur expose l'attribut `consecutive_failures` : la carte affiche le
+# dernier scan réussi, puis un avertissement à partir d'un échec et une alerte
+# à partir de six échecs consécutifs.
+title: Up.coop
+views:
+  - title: Up.coop
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: "📡 Statut de la récupération"
+          - type: markdown
+            content: |
+              {% set s = 'sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop' %}
+              {% set failures = state_attr(s, 'consecutive_failures') %}
+              {% if states(s) in ['unknown', 'unavailable', 'none'] %}
+              🔌 Intégration Up.coop indisponible.
+              {% else %}
+              ✅ **Dernier scan réussi :** {{ relative_time(states(s) | as_datetime) }}
+              {% if failures and failures > 0 %}
+              ⚠️ **{{ failures }}** échec(s) consécutif(s) depuis.
+              {% else %}
+              Aucun échec en cours. 🎉
+              {% endif %}
+              {% endif %}
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop
+                attribute: consecutive_failures
+                above: 0
+                below: 6
+            card:
+              type: markdown
+              content: |
+                ### ⚠️ Récupération Up.coop en difficulté
+                **{{ state_attr('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop', 'consecutive_failures') }} scan(s) consécutif(s) en échec.**
+
+                Les soldes affichés peuvent être obsolètes — dernier scan réussi :
+                {{ relative_time(states('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop') | as_datetime) }}.
+
+                ↪️ Nouvel essai automatique au prochain cycle.
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop
+                attribute: consecutive_failures
+                above: 5
+            card:
+              type: markdown
+              content: |
+                # 🚨 UP.COOP INJOIGNABLE
+                **{{ state_attr('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop', 'consecutive_failures') }} échecs consécutifs** —
+                aucune donnée à jour depuis
+                {{ relative_time(states('sensor.up_coop_votre_code_cesu_derniere_mise_a_jour_up_coop') | as_datetime) }}.
+
+                Vérifiez vos identifiants Up.coop et la connectivité du service.
