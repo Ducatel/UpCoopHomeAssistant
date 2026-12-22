@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import sys
 import logging
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 from unittest.mock import MagicMock
 
@@ -21,7 +22,11 @@ import pytest
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from custom_components.up_cesu.sensor import UpCesuSensor, DESCRIPTIONS
+from custom_components.up_coop.sensor import (
+    DESCRIPTIONS,
+    UpCesuLastUpdateSensor,
+    UpCesuSensor,
+)
 from homeassistant.const import CURRENCY_EURO
 
 
@@ -55,7 +60,7 @@ def test_sensor_descriptions():
 def test_sensor_native_value():
     """Test sensor native value extraction."""
     from homeassistant.config_entries import ConfigEntry
-    from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
+    from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
     
     logger.info("Testing sensor native value extraction")
     
@@ -80,6 +85,7 @@ def test_sensor_native_value():
     
     # Test native value
     assert e_cesu_sensor.native_value == 150.50
+    assert e_cesu_sensor.extra_state_attributes["code_cesu"] == TEST_CODE_CESU
     logger.debug(f"e-CESU sensor value: {e_cesu_sensor.native_value}")
     
     # Create paper CESU sensor
@@ -96,7 +102,7 @@ def test_sensor_native_value():
 def test_sensor_native_value_none():
     """Test sensor native value when data is None."""
     from homeassistant.config_entries import ConfigEntry
-    from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
+    from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
     
     logger.info("Testing sensor native value with missing data")
     
@@ -125,7 +131,7 @@ def test_sensor_native_value_none():
 def test_sensor_device_info():
     """Test sensor device information."""
     from homeassistant.config_entries import ConfigEntry
-    from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
+    from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
     
     logger.info("Testing sensor device information")
     
@@ -162,7 +168,7 @@ def test_sensor_device_info():
 def test_sensor_unique_id():
     """Test sensor unique ID generation."""
     from homeassistant.config_entries import ConfigEntry
-    from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
+    from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
     
     logger.info("Testing sensor unique ID generation")
     
@@ -197,3 +203,72 @@ def test_sensor_unique_id():
     logger.debug(f"Paper CESU sensor unique ID: {paper_sensor.unique_id}")
     
     logger.info("Sensor unique ID test passed")
+
+
+def test_last_update_sensor():
+    """Test the last successful update timestamp and failure attribute."""
+    entry = MagicMock()
+    entry.data = {"code_cesu": TEST_CODE_CESU, "password": TEST_PASSWORD}
+    entry.unique_id = "test_unique_id"
+
+    coordinator = MagicMock()
+    coordinator.data = {
+        "e_cesu_balance": 150.50,
+        "paper_cesu_balance": 75.25,
+        "generated_at": "2024-01-01T00:00:00Z",
+    }
+    coordinator.consecutive_failures = 2
+    coordinator.last_update_success = False
+
+    sensor = UpCesuLastUpdateSensor(coordinator, entry)
+
+    assert sensor.native_value == datetime(2024, 1, 1, tzinfo=timezone.utc)
+    coordinator.data = {"last_update": "2024-01-02T03:04:05+00:00"}
+    assert sensor.native_value == datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+    assert sensor.available is True
+    assert sensor.extra_state_attributes == {"consecutive_failures": 2}
+    assert sensor.unique_id == "test_unique_id_last_update"
+
+
+def test_last_update_sensor_without_data():
+    """Test that the health sensor has no timestamp before the first fetch."""
+    entry = MagicMock()
+    entry.data = {"code_cesu": TEST_CODE_CESU, "password": TEST_PASSWORD}
+    entry.unique_id = "test_unique_id"
+    coordinator = MagicMock()
+    coordinator.data = {}
+    coordinator.consecutive_failures = 0
+
+    sensor = UpCesuLastUpdateSensor(coordinator, entry)
+
+    assert sensor.native_value is None
+    assert sensor.extra_state_attributes == {"consecutive_failures": 0}
+
+
+@pytest.mark.asyncio
+async def test_sensor_setup_includes_last_update():
+    """Test that setup adds both balance sensors and the health sensor."""
+    from custom_components.up_coop.const import DOMAIN
+    from custom_components.up_coop.sensor import async_setup_entry
+
+    entry = MagicMock()
+    entry.entry_id = "test_entry"
+    entry.unique_id = "test_unique_id"
+    entry.data = {"code_cesu": TEST_CODE_CESU, "password": TEST_PASSWORD}
+    coordinator = MagicMock()
+    coordinator.data = {
+        "e_cesu_balance": 150.50,
+        "paper_cesu_balance": 75.25,
+        "generated_at": "2024-01-01T00:00:00Z",
+    }
+    coordinator.consecutive_failures = 0
+    hass = MagicMock()
+    hass.data = {DOMAIN: {entry.entry_id: coordinator}}
+    async_add_entities = MagicMock()
+
+    await async_setup_entry(hass, entry, async_add_entities)
+
+    entities = async_add_entities.call_args[0][0]
+    assert len(entities) == 3
+    assert sum(isinstance(entity, UpCesuSensor) for entity in entities) == 2
+    assert sum(isinstance(entity, UpCesuLastUpdateSensor) for entity in entities) == 1

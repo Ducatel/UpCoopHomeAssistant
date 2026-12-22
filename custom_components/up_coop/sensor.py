@@ -4,11 +4,13 @@ This module defines the sensor entities exposed by the Up CESU integration.
 It includes sensors for:
 - e-CESU balance (€)
 - Paper CESU balance (€)
+- Last successful update and consecutive refresh failures
 """
 
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -74,7 +76,8 @@ async def async_setup_entry(
     """Set up Up CESU sensor entities.
 
     This function is called by Home Assistant to initialize the sensor platform
-    for this integration. It creates one sensor entity for each description in DESCRIPTIONS.
+    for this integration. It creates one balance sensor for each description in
+    DESCRIPTIONS, plus a health sensor for the last successful update.
 
     Args:
         hass: Home Assistant core instance.
@@ -95,7 +98,10 @@ async def async_setup_entry(
 
     _LOGGER.debug("Creating sensor entities for %d descriptions", len(DESCRIPTIONS))
     # Create a sensor entity for each description
-    entities = [UpCesuSensor(coordinator, entry, description) for description in DESCRIPTIONS]
+    entities = [
+        *(UpCesuSensor(coordinator, entry, description) for description in DESCRIPTIONS),
+        UpCesuLastUpdateSensor(coordinator, entry),
+    ]
     _LOGGER.debug("Created %d sensor entities: %s", len(entities), [e.unique_id for e in entities])
 
     # Add all entities to Home Assistant
@@ -149,6 +155,9 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
             model="Espace Bénéficiaire",
         )
 
+        # Keep the CESU code directly instead of reading it back from DeviceInfo.
+        self._code_cesu = entry.data[CONF_CODE_CESU]
+
         # Store the key to identify which value to extract from coordinator.data
         self._attr_key = description.key
         _LOGGER.debug(
@@ -192,7 +201,63 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
         try:
             return {
                 "last_updated": self.coordinator.data.get("generated_at"),
-                "code_cesu": self._attr_device_info["name"].split()[-1],
+                "code_cesu": self._code_cesu,
             }
         except Exception:
             return None
+
+
+class UpCesuLastUpdateSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity):
+    """Last successful update timestamp and consecutive failure count."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "last_update"
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:clock-check"
+
+    def __init__(
+        self,
+        coordinator: UpCesuDataUpdateCoordinator,
+        entry: ConfigEntry,
+    ) -> None:
+        """Initialize the Up CESU health sensor."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.unique_id}_last_update"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.unique_id)},
+            name=f"Up.coop {entry.data[CONF_CODE_CESU]}",
+            manufacturer="Up Coop",
+            model="Espace Bénéficiaire",
+        )
+
+    @property
+    def available(self) -> bool:
+        """Keep the health sensor available when refreshes fail."""
+        return True
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Return the timestamp of the last successful data fetch."""
+        data = self.coordinator.data or {}
+        raw = data.get("last_update") or data.get("generated_at")
+        if not raw:
+            return None
+        if isinstance(raw, datetime):
+            return raw
+        if not isinstance(raw, str):
+            return None
+        # Python 3.10 does not accept the UTC ``Z`` suffix directly.
+        if raw.endswith("Z"):
+            raw = f"{raw[:-1]}+00:00"
+        try:
+            return datetime.fromisoformat(raw)
+        except ValueError:
+            _LOGGER.error("Invalid last update timestamp for sensor %s", self.unique_id)
+            return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose refresh failures for dashboards and automations."""
+        return {
+            "consecutive_failures": self.coordinator.consecutive_failures,
+        }

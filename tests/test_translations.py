@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.up_cesu.const import CONF_SCAN_INTERVAL_HOURS
-from custom_components.up_cesu.sensor import DESCRIPTIONS
+from custom_components.up_coop.const import CONF_SCAN_INTERVAL_HOURS
+from custom_components.up_coop.sensor import DESCRIPTIONS
 
 
-COMPONENT_DIR = Path(__file__).parents[1] / "custom_components" / "up_cesu"
+COMPONENT_DIR = Path(__file__).parents[1] / "custom_components" / "up_coop"
 
 
 def load_catalog(name: str) -> dict:
@@ -44,10 +44,12 @@ def test_entity_translation_keys_match_sensor_descriptions():
     for catalog_name in ("strings.json", "translations/en.json", "translations/fr.json"):
         catalog = load_catalog(catalog_name)
         entity_names = catalog["entity"]["sensor"]
-        assert set(entity_names) == {description.key for description in DESCRIPTIONS}
+        expected_keys = {description.key for description in DESCRIPTIONS} | {"last_update"}
+        assert set(entity_names) == expected_keys
         for description in DESCRIPTIONS:
             assert description.translation_key == description.key
             assert entity_names[description.key]["name"]
+        assert entity_names["last_update"]["name"]
 
 
 def test_config_flow_has_translation_for_every_error():

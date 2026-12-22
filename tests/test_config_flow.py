@@ -8,12 +8,13 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.helpers.selector import TextSelector, TextSelectorType
 
-from custom_components.up_cesu.config_flow import ConfigFlow
-from custom_components.up_cesu.const import CONF_CODE_CESU, CONF_PASSWORD, DOMAIN
+from custom_components.up_coop.config_flow import ConfigFlow
+from custom_components.up_coop.const import CONF_CODE_CESU, CONF_PASSWORD, DOMAIN
 
 
 def test_config_flow_domain_and_password_selector():
     """The flow must be registered for the integration and mask passwords."""
+    assert DOMAIN == "up_coop"
     assert config_entries.HANDLERS[DOMAIN] is ConfigFlow
     schema = ConfigFlow()._schema()
     fields = {key.schema: validator for key, validator in schema.schema.items()}
@@ -36,11 +37,11 @@ async def test_validation_uses_home_assistant_session():
 
     with (
         patch(
-            "custom_components.up_cesu.config_flow.async_get_clientsession",
+            "custom_components.up_coop.config_flow.async_get_clientsession",
             return_value=session,
         ),
         patch(
-            "custom_components.up_cesu.config_flow.UpCesuClient",
+            "custom_components.up_coop.config_flow.UpCesuClient",
             return_value=client,
         ) as client_class,
     ):

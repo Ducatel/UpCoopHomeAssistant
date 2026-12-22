@@ -20,7 +20,7 @@ import pytest
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from custom_components.up_cesu.api import (
+from custom_components.up_coop.api import (
     UpCesuApiError,
     UpCesuAuthenticationError,
     UpCesuClient,

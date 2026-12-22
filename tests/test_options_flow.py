@@ -16,9 +16,9 @@ try:
 except ImportError:  # Home Assistant versions using voluptuous directly
     ProbatioInvalid = vol.Invalid
 
-from custom_components.up_cesu import _async_update_listener
-from custom_components.up_cesu.config_flow import ConfigFlow, UpCesuOptionsFlow
-from custom_components.up_cesu.const import (
+from custom_components.up_coop import _async_update_listener
+from custom_components.up_coop.config_flow import ConfigFlow, UpCesuOptionsFlow
+from custom_components.up_coop.const import (
     CONF_CODE_CESU,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL_HOURS,
@@ -26,7 +26,7 @@ from custom_components.up_cesu.const import (
     MAX_SCAN_INTERVAL_HOURS,
     MIN_SCAN_INTERVAL_HOURS,
 )
-from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
+from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
 
 
 def make_options_flow(options: dict) -> UpCesuOptionsFlow:
@@ -57,7 +57,8 @@ def test_config_flow_returns_options_flow():
 
 
 def test_options_schema_default_conversion_and_bounds():
-    """The option must default to 6 hours and accept only 1–168 hours."""
+    """The option must default to 24 hours and accept only 1–168 hours."""
+    assert DEFAULT_SCAN_INTERVAL_HOURS == 24
     flow = make_options_flow({CONF_SCAN_INTERVAL_HOURS: 12})
     schema = flow._schema()
 

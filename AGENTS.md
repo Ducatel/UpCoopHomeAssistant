@@ -36,7 +36,7 @@ This is a **custom Home Assistant integration** for **Up.coop**, a French servic
 ```
 UpCoopHomeAssistant/
 ├── custom_components/
-│   └── up_cesu/
+│   └── up_coop/
 │       ├── __init__.py          # Integration setup/teardown
 │       ├── api.py               # aiohttp client for the Up CESU portal
 │       ├── config_flow.py       # Configuration UI flow
@@ -124,13 +124,13 @@ uv run pytest tests/test_api_aiohttp.py -v
 
 ## 📝 Key Files and Their Purpose
 
-### `custom_components/up_cesu/const.py`
+### `custom_components/up_coop/const.py`
 - Contains all constants used by the integration
 - Base URLs, configuration keys
 - **Important**: `scan_interval_hours` is configurable in the options flow;
-  default: 6 hours, allowed range: 1–168 hours
+  default: 24 hours, allowed range: 1–168 hours
 
-### `custom_components/up_cesu/api.py`
+### `custom_components/up_coop/api.py`
 - **UpCesuClient**: Main client class using `aiohttp.ClientSession`
   - Gets the login form and preserves its cookies and CSRF token
   - Submits the code CESU and password through the portal's HTTP form
@@ -147,22 +147,22 @@ uv run pytest tests/test_api_aiohttp.py -v
   - `_parse_login_form()`: Extract the HTTP login form
   - `_extract_balances_from_json()`: Parse balance JSON
 
-### `custom_components/up_cesu/coordinator.py`
+### `custom_components/up_coop/coordinator.py`
 - **UpCesuDataUpdateCoordinator**: Manages data updates
 - Inherits from Home Assistant's `DataUpdateCoordinator`
-- **Update Interval**: `scan_interval_hours` option (default: 6 hours, range: 1–168)
+- **Update Interval**: `scan_interval_hours` option (default: 24 hours, range: 1–168)
 - **Key Methods**:
   - `_async_update_data()`: Fetch and update data
 
-### `custom_components/up_cesu/sensor.py`
+### `custom_components/up_coop/sensor.py`
 - **UpCesuSensor**: Sensor entity for Home Assistant
-- Creates sensors for: e-CESU balance, paper CESU balance
+- Creates sensors for: e-CESU balance, paper CESU balance and last update
 - **Key Features**:
   - Extracts values from coordinator data
   - Handles availability
   - Uses `translation_key` values linked to `entity.sensor.*` in strings/translations
 
-### `custom_components/up_cesu/config_flow.py`
+### `custom_components/up_coop/config_flow.py`
 - **ConfigFlow**: Handles integration configuration via UI
 - **Key Features**:
   - Registers with `domain=DOMAIN` and uses a password text selector
@@ -171,7 +171,7 @@ uv run pytest tests/test_api_aiohttp.py -v
   - Prevents duplicate configurations
   - Provides an options flow for `scan_interval_hours`; option changes reload the entry
 
-### `custom_components/up_cesu/__init__.py`
+### `custom_components/up_coop/__init__.py`
 - Integration setup and teardown
 - **Key Functions**:
   - `async_setup_entry()`: Set up integration from config entry
@@ -181,11 +181,12 @@ uv run pytest tests/test_api_aiohttp.py -v
 
 ### Integration Configuration
 - **Required**: Code CESU and password
-- **Update Interval**: 6 hours (default, configurable in const.py)
+- **Update Interval**: 24 hours (default, configurable in const.py)
 
 ### Sensor Types
-- `sensor.up_cesu_<code_cesu>_e_cesu_balance`: e-CESU balance in €
-- `sensor.up_cesu_<code_cesu>_paper_cesu_balance`: Paper CESU balance in €
+- `sensor.up_coop_<code_cesu>_e_cesu_balance`: e-CESU balance in €
+- `sensor.up_coop_<code_cesu>_paper_cesu_balance`: Paper CESU balance in €
+- `sensor.up_coop_<code_cesu>_last_update`: Last successful update, with `consecutive_failures`
 
 ## 🧪 Testing
 
@@ -222,7 +223,7 @@ jobs:
 
 Copy `.env.example` to `.env` and adjust `HA_PORT` and `HA_CONFIG_PATH` if needed.
 Start the test container with `docker compose up -d`; the integration is mounted
-from `custom_components/up_cesu` and no browser service is required.
+from `custom_components/up_coop` and no browser service is required.
 
 The container tests are opt-in with `RUN_HA_CONTAINER_TESTS=1`. The optional sensor
 test also needs `HA_LOGIN` and `HA_PASSWORD` for Home Assistant and an existing
@@ -238,7 +239,7 @@ uv run pytest tests/test_container_integration.py -v
 ### Enable Debug Logging in Home Assistant
 1. Go to **Settings** > **System** > **Logging**
 2. Add a new logger:
-   - Logger: `custom_components.up_cesu`
+   - Logger: `custom_components.up_coop`
    - Level: Debug
 
 ### Common Issues
@@ -294,7 +295,7 @@ uv run pytest tests/test_container_integration.py -v
 - **Adding configuration options**: Update `config_flow.py` and `const.py`
 
 ### Debugging Tips:
-- **Check logs** for `custom_components.up_cesu`
+- **Check logs** for `custom_components.up_coop`
 - **Enable debug logging** in Home Assistant
 - **Test with real credentials** to verify authentication flow
 - **Verify HTML structure** if scraping fails (site may have changed)
@@ -320,4 +321,4 @@ docker compose down
 ```
 
 Home Assistant will install the Python requirements declared in `manifest.json`.
-The integration is mounted from `custom_components/up_cesu`; no browser service is needed.
+The integration is mounted from `custom_components/up_coop`; no browser service is needed.

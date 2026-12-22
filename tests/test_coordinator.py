@@ -21,8 +21,8 @@ import pytest
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from custom_components.up_cesu.coordinator import UpCesuDataUpdateCoordinator
-from custom_components.up_cesu.api import UpCesuApiError, UpCesuClient
+from custom_components.up_coop.coordinator import UpCesuDataUpdateCoordinator
+from custom_components.up_coop.api import UpCesuApiError, UpCesuClient
 
 
 # Test credentials from environment variables
@@ -57,6 +57,7 @@ async def test_coordinator_update():
         "generated_at": "2024-01-01T00:00:00Z"
     }
     coordinator.client.async_fetch = AsyncMock(return_value=mock_data)
+    coordinator.consecutive_failures = 4
     logger.debug("Mock data prepared")
     
     # Call update
@@ -65,6 +66,7 @@ async def test_coordinator_update():
     
     # Assertions
     assert result == mock_data
+    assert coordinator.consecutive_failures == 0
     coordinator.client.async_fetch.assert_called_once()
     logger.info("Coordinator update test passed")
 
@@ -91,13 +93,14 @@ async def test_coordinator_update_failure():
     coordinator = UpCesuDataUpdateCoordinator(hass, entry)
     
     # Mock the client's async_fetch method to raise authentication error
-    from custom_components.up_cesu.api import UpCesuAuthenticationError
+    from custom_components.up_coop.api import UpCesuAuthenticationError
     coordinator.client.async_fetch = AsyncMock(side_effect=UpCesuAuthenticationError("Invalid credentials"))
     logger.debug("Testing authentication error handling")
     
     # Call update and expect ConfigEntryAuthFailed
     with pytest.raises(ConfigEntryAuthFailed):
         await coordinator._async_update_data()
+    assert coordinator.consecutive_failures == 1
     logger.info("Authentication error handled correctly")
     
     # Mock the client's async_fetch method to raise API error
@@ -107,4 +110,5 @@ async def test_coordinator_update_failure():
     # Call update and expect UpdateFailed
     with pytest.raises(UpdateFailed):
         await coordinator._async_update_data()
+    assert coordinator.consecutive_failures == 2
     logger.info("API error handled correctly")

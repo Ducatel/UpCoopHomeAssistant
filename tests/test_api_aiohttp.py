@@ -9,7 +9,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from custom_components.up_cesu.api import (
+from custom_components.up_coop.api import (
     UpCesuApiError,
     UpCesuAuthenticationError,
     UpCesuClient,

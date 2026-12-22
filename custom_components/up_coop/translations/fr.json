@@ -37,6 +37,9 @@
       },
       "paper_cesu_balance": {
         "name": "Solde chèques papier"
+      },
+      "last_update": {
+        "name": "Dernière mise à jour Up.coop"
       }
     }
   }

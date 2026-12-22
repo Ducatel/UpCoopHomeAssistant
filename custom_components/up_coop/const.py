@@ -7,7 +7,7 @@ including configuration keys and update intervals.
 from datetime import timedelta
 
 # Domain name for this integration (used in entity IDs, service names, etc.)
-DOMAIN = "up_cesu"
+DOMAIN = "up_coop"
 
 # Configuration entry keys
 CONF_CODE_CESU = "code_cesu"  # User code CESU for Up authentication
@@ -15,7 +15,7 @@ CONF_PASSWORD = "password"    # User password for Up authentication
 
 # Scan interval options (expressed in hours)
 CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
-DEFAULT_SCAN_INTERVAL_HOURS = 6
+DEFAULT_SCAN_INTERVAL_HOURS = 24
 MIN_SCAN_INTERVAL_HOURS = 1
 MAX_SCAN_INTERVAL_HOURS = 168
 

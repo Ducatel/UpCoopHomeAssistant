@@ -1,0 +1,80 @@
+name: Validate
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
+
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/ruff-action@v3
+        with:
+          # The legacy test modules use import-time path setup.
+          args: custom_components
+
+  pytest:
+    name: Run unit tests with coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          # Home Assistant 2026.10 requires Python 3.14.2 or newer.
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v5
+      - name: Create virtual environment
+        run: uv venv --python 3.14 .venv
+      - name: Install test dependencies
+        run: uv pip install --python .venv/bin/python -r tests/requirements.txt
+      - name: Run tests with coverage
+        # The container integration test requires Docker and real Home
+        # Assistant credentials (.env), so only the unit tests run in CI.
+        run: |
+          .venv/bin/python -m pytest tests/ \
+            --ignore=tests/test_container_integration.py \
+            -q --tb=short \
+            --cov=custom_components/up_coop \
+            --cov-report=xml --cov-report=term-missing \
+            --junitxml=junit.xml -o junit_family=legacy
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/test-results-action@v1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: junit.xml
+        continue-on-error: true
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v6
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          file: coverage.xml
+          flags: unittests
+          name: up-coop-coverage
+          fail_ci_if_error: false
+        continue-on-error: true
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: up-coop-coverage-report
+          path: |
+            coverage.xml
+            .coverage
+          retention-days: 30

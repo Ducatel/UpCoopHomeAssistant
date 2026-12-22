@@ -71,8 +71,8 @@ def test_homeassistant_container_is_ready(ha_container):
     not os.getenv("HA_LOGIN") or not os.getenv("HA_PASSWORD"),
     reason="Set HA_LOGIN and HA_PASSWORD to verify Up CESU sensors",
 )
-def test_up_cesu_integration_exposes_sensors(ha_container):
-    """Verify that the mounted integration creates its two balance sensors."""
+def test_up_coop_integration_exposes_sensors(ha_container):
+    """Verify that the mounted integration creates its three sensors."""
     token = _get_long_lived_token(
         ha_container,
         os.environ["HA_LOGIN"],
@@ -80,22 +80,22 @@ def test_up_cesu_integration_exposes_sensors(ha_container):
     )
     headers = {"Authorization": f"Bearer {token}"}
     deadline = time.time() + 120
-    up_cesu_entities = []
+    up_coop_entities = []
 
     while time.time() < deadline:
         response = requests.get(f"{ha_container}/api/states", headers=headers, timeout=10)
         response.raise_for_status()
-        up_cesu_entities = [
+        up_coop_entities = [
             entity
             for entity in response.json()
-            if entity["entity_id"].startswith("sensor.up_cesu_")
+            if entity["entity_id"].startswith("sensor.up_coop_")
         ]
-        if len(up_cesu_entities) >= 2:
+        if len(up_coop_entities) >= 3:
             break
         time.sleep(5)
 
-    assert len(up_cesu_entities) >= 2, (
-        "Expected both Up CESU sensors; check the config entry in ha-config"
+    assert len(up_coop_entities) >= 3, (
+        "Expected all three Up.coop sensors; check the config entry in ha-config"
     )
-    for entity in up_cesu_entities:
+    for entity in up_coop_entities:
         assert entity["state"] not in ("unknown", "unavailable", "")

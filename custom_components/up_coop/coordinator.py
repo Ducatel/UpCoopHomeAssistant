@@ -80,12 +80,14 @@ class UpCesuDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             entry.data[CONF_CODE_CESU],
             entry.data[CONF_PASSWORD],
         )
+        # Number of consecutive failed refreshes, exposed by the health sensor.
+        self.consecutive_failures = 0
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch and return the latest data from Up CESU website.
 
         This method is called automatically by the coordinator at the configured
-        update interval (default: every 6 hours).
+        update interval (default: every 24 hours).
 
         Returns:
             dict: Data containing e-CESU and paper CESU balances.
@@ -97,15 +99,19 @@ class UpCesuDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         _LOGGER.debug("Starting _async_update_data for coordinator")
         try:
             data = await self.client.async_fetch()
+            self.consecutive_failures = 0
             _LOGGER.debug("Data fetched successfully: %s", data)
             return data
         except UpCesuAuthenticationError as err:
+            self.consecutive_failures += 1
             _LOGGER.error("Authentication failed in coordinator: %s", err)
             # Raise ConfigEntryAuthFailed to trigger Home Assistant's re-authentication flow
             raise ConfigEntryAuthFailed from err
         except UpCesuApiError as err:
+            self.consecutive_failures += 1
             _LOGGER.error("API error in coordinator: %s", err)
             raise UpdateFailed(str(err)) from err
         except Exception as err:
+            self.consecutive_failures += 1
             _LOGGER.error("Unexpected error in coordinator: %s", err)
             raise UpdateFailed(str(err)) from err

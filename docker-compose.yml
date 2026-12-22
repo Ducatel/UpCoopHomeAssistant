@@ -4,7 +4,7 @@
 services:
   homeassistant:
     image: ghcr.io/home-assistant/home-assistant:stable
-    container_name: homeassistant-upcesu
+    container_name: homeassistant-upcoop
     restart: unless-stopped
     environment:
       - TZ=Europe/Paris
@@ -12,4 +12,4 @@ services:
       - "${HA_PORT:-8123}:8123"
     volumes:
       - "${HA_CONFIG_PATH:-./ha-config}:/config"
-      - ./custom_components/up_cesu:/config/custom_components/up_cesu
+      - ./custom_components/up_coop:/config/custom_components/up_coop

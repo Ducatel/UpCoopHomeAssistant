@@ -37,6 +37,9 @@
       },
       "paper_cesu_balance": {
         "name": "Paper CESU balance"
+      },
+      "last_update": {
+        "name": "Up.coop last update"
       }
     }
   }
