@@ -1,9 +1,9 @@
 {
-  "title": "Up CESU",
   "config": {
     "step": {
       "user": {
         "title": "Connexion à Up CESU",
+        "description": "Saisissez votre code CESU et votre mot de passe.",
         "data": {
           "code_cesu": "Code CESU",
           "password": "Mot de passe"
@@ -11,11 +11,33 @@
       }
     },
     "error": {
-      "cannot_connect": "Impossible de se connecter à Up CESU",
-      "invalid_auth": "Code CESU ou mot de passe invalide"
+      "cannot_connect": "Impossible de se connecter à Up CESU.",
+      "invalid_auth": "Code CESU ou mot de passe invalide.",
+      "unknown": "Erreur inattendue."
     },
     "abort": {
-      "already_configured": "Ce code CESU est déjà configuré"
+      "already_configured": "Ce code CESU est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Up CESU",
+        "description": "Choisissez la fréquence de mise à jour des soldes.",
+        "data": {
+          "scan_interval_hours": "Fréquence de rafraîchissement (heures)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "e_cesu_balance": {
+        "name": "Solde e-CESU"
+      },
+      "paper_cesu_balance": {
+        "name": "Solde chèques papier"
+      }
     }
   }
 }

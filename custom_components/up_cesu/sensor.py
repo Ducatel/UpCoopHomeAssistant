@@ -44,6 +44,7 @@ DESCRIPTIONS: tuple[UpCesuSensorDescription, ...] = (
     # e-CESU balance sensor (€)
     UpCesuSensorDescription(
         key="e_cesu_balance",
+        translation_key="e_cesu_balance",
         name="Solde e-CESU",
         native_unit_of_measurement=CURRENCY_EURO,
         device_class=SensorDeviceClass.MONETARY,
@@ -54,6 +55,7 @@ DESCRIPTIONS: tuple[UpCesuSensorDescription, ...] = (
     # Paper CESU balance sensor (€)
     UpCesuSensorDescription(
         key="paper_cesu_balance",
+        translation_key="paper_cesu_balance",
         name="Solde chèques papier",
         native_unit_of_measurement=CURRENCY_EURO,
         device_class=SensorDeviceClass.MONETARY,
@@ -134,6 +136,7 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
         _LOGGER.debug("Initializing UpCesuSensor for key: %s, entry_id: %s", description.key, entry.entry_id)
         super().__init__(coordinator)
         self.entity_description = description
+        self._attr_translation_key = description.translation_key
 
         # Set a unique ID for this entity
         self._attr_unique_id = f"{entry.unique_id}_{description.key}"
@@ -148,7 +151,11 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
 
         # Store the key to identify which value to extract from coordinator.data
         self._attr_key = description.key
-        _LOGGER.debug("UpCesuSensor initialized: unique_id=%s, name=%s", self.unique_id, self.name)
+        _LOGGER.debug(
+            "UpCesuSensor initialized: unique_id=%s, name=%s",
+            self.unique_id,
+            description.name,
+        )
 
     @property
     def native_value(self) -> float | None:

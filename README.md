@@ -14,12 +14,14 @@ A **custom Home Assistant integration** for monitoring your **Up CESU** balances
 - **Automatic updates**: Data is refreshed every 6 hours (configurable)
 - **Secure authentication**: Uses your Up CESU code and password
 - **HACS compatible**: Easy installation via HACS
-- **Docker support**: Works with official Home Assistant Docker image
+- **Docker support**: Works with the official Home Assistant Docker image and the provided Compose file
+- **Localized UI**: Configuration and sensor names are available in English and French
 
 ## Requirements
 
 - Home Assistant 2024.10.0 or later
-- Playwright 1.40.0 or later (for browser automation)
+- `aiohttp` and `beautifulsoup4` (installed automatically by Home Assistant)
+- No browser or Playwright installation is required
 
 ## Installation
 
@@ -56,6 +58,21 @@ The integration will validate your credentials and create two sensors:
 |--------|------|---------|-------------|
 | Code CESU | string | required | Your Up CESU code |
 | Password | string | required | Your Up CESU password |
+
+### Rescan frequency
+
+Open **Settings > Devices & Services > Up CESU > Configure** to change the
+**Refresh frequency (hours)** option. The default is **6 hours**, and the allowed
+range is **1 to 168 hours**. Saving the option reloads the integration so the new
+interval is applied without a Home Assistant restart.
+
+### Localization
+
+The integration uses the Home Assistant translation convention:
+
+- `strings.json` is the English source catalog;
+- `translations/en.json` and `translations/fr.json` contain the English and French UI texts;
+- the `entity.sensor.*` entries are linked to the sensors through their `translation_key`.
 
 ## Usage
 
@@ -108,15 +125,31 @@ automation:
 - Verify your internet connection
 - Check if the Up CESU website has changed its structure
 
-### Playwright Issues
+### HTTP or Cloudflare Issues
 
-**Error**: "Playwright browsers not installed"
+**Error**: "Cloudflare challenge" or "Error fetching Up CESU data"
 
 **Solution**:
+- Verify that Home Assistant can reach `monespace-cheque-domicile.up.coop`
+- Check that the Up CESU login form and `dashboardSolde` endpoint have not changed
+- If the hosting IP is blocked by Cloudflare, direct HTTP access may not be possible
+
+## Docker Compose
+
+Copy `.env.example` to `.env`, then start Home Assistant with the integration mounted:
+
 ```bash
-# Install Playwright browsers
-playwright install
+cp .env.example .env
+docker compose up -d
 ```
+
+Home Assistant is available on `http://localhost:8123` by default. Stop it with:
+
+```bash
+docker compose down
+```
+
+The `ha-config/` directory is persistent and is excluded from Git. To run the optional container tests, set `RUN_HA_CONTAINER_TESTS=1` in `.env`. The sensor test additionally requires `HA_LOGIN` and `HA_PASSWORD` and an existing Up CESU config entry in that directory; these Home Assistant credentials are separate from the Up CESU `LOGIN` and `PASSWORD` values.
 
 ## Development
 
@@ -133,9 +166,6 @@ uv venv .venv
 # Install dependencies
 uv pip install -r requirements.txt
 uv pip install homeassistant
-
-# Install Playwright browsers
-playwright install
 ```
 
 ### Running Tests
@@ -149,6 +179,9 @@ uv run pytest tests/ -v -s
 
 # Run specific test
 uv run pytest tests/test_api.py::test_real_api_call -v -s
+
+# Optional Docker container tests (requires RUN_HA_CONTAINER_TESTS=1)
+uv run pytest tests/test_container_integration.py -v
 ```
 
 ### Project Structure
@@ -158,22 +191,31 @@ UpCesuHomeAssistant/
 ├── custom_components/
 │   └── up_cesu/
 │       ├── __init__.py          # Integration setup/teardown
-│       ├── api.py               # API client (Playwright-based)
+│       ├── api.py               # aiohttp client for the Up CESU portal
 │       ├── config_flow.py       # Configuration UI flow
 │       ├── const.py             # Constants
 │       ├── coordinator.py       # Data update coordinator
 │       ├── sensor.py            # Sensor entities
 │       ├── manifest.json        # Integration metadata
-│       ├── strings.json         # English strings
+│       ├── strings.json         # English source strings
 │       ├── translations/
-│       │   └── fr.json          # French strings
+│       │   ├── en.json          # English translations
+│       │   └── fr.json          # French translations
 │       └── brand/
 │           └── icon.png         # Integration icon
 ├── tests/
 │   ├── __init__.py
+│   ├── conftest.py             # Docker Compose fixture
 │   ├── test_api.py             # API tests
+│   ├── test_api_aiohttp.py     # Simulated aiohttp portal tests
+│   ├── test_container_integration.py  # Optional Docker tests
+│   ├── test_config_flow.py     # Config flow tests
 │   ├── test_coordinator.py     # Coordinator tests
-│   └── test_sensor.py          # Sensor tests
+│   ├── test_options_flow.py    # Scan interval options tests
+│   ├── test_sensor.py          # Sensor tests
+│   └── test_translations.py    # Translation catalog tests
+├── docker-compose.yml          # Home Assistant test container
+├── .env.example                # Docker and test configuration example
 ├── requirements.txt            # Development dependencies
 ├── tests/requirements.txt      # Test dependencies
 ├── pytest.ini                 # Pytest configuration
@@ -206,7 +248,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **Author**: Ducatel
 - **Inspiration**: Shiva Home Assistant integration
-- **Dependencies**: Playwright, Home Assistant
+- **Dependencies**: aiohttp, BeautifulSoup, Home Assistant
 
 ---
 

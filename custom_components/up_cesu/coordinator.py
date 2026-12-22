@@ -8,6 +8,8 @@ all sensor entities to use.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -16,7 +18,15 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import UpCesuApiError, UpCesuAuthenticationError, UpCesuClient
-from .const import CONF_CODE_CESU, CONF_PASSWORD, DOMAIN, UPDATE_INTERVAL
+from .const import (
+    CONF_CODE_CESU,
+    CONF_PASSWORD,
+    CONF_SCAN_INTERVAL_HOURS,
+    DEFAULT_SCAN_INTERVAL_HOURS,
+    DOMAIN,
+    MAX_SCAN_INTERVAL_HOURS,
+    MIN_SCAN_INTERVAL_HOURS,
+)
 
 # Logger for coordinator operations
 _LOGGER = logging.getLogger(__name__)
@@ -43,12 +53,26 @@ class UpCesuDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             hass: Home Assistant core instance.
             entry: Configuration entry for this integration.
         """
+        entry_options = getattr(entry, "options", {})
+        options = entry_options if isinstance(entry_options, Mapping) else {}
+        scan_interval_hours = options.get(
+            CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS
+        )
+        try:
+            scan_interval_hours = int(scan_interval_hours)
+        except (TypeError, ValueError):
+            scan_interval_hours = DEFAULT_SCAN_INTERVAL_HOURS
+        scan_interval_hours = max(
+            MIN_SCAN_INTERVAL_HOURS,
+            min(MAX_SCAN_INTERVAL_HOURS, scan_interval_hours),
+        )
+
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=UPDATE_INTERVAL,
+            update_interval=timedelta(hours=scan_interval_hours),
             always_update=False,
         )
         # Initialize the API client with user credentials
@@ -60,7 +84,7 @@ class UpCesuDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch and return the latest data from Up CESU website.
 
-        This method is called automatically by the coordinator at the specified
+        This method is called automatically by the coordinator at the configured
         update interval (default: every 6 hours).
 
         Returns:

@@ -38,23 +38,32 @@ UpCesuHomeAssistant/
 ├── custom_components/
 │   └── up_cesu/
 │       ├── __init__.py          # Integration setup/teardown
-│       ├── api.py               # API client for Up CESU (Playwright-based)
+│       ├── api.py               # aiohttp client for the Up CESU portal
 │       ├── config_flow.py       # Configuration UI flow
 │       ├── const.py             # Constants and configuration keys
 │       ├── coordinator.py       # Data update coordinator
 │       ├── sensor.py            # Sensor platform implementation
 │       ├── manifest.json       # Integration metadata
-│       ├── strings.json         # English strings
+│       ├── strings.json         # English source strings
 │       ├── translations/
-│       │   └── fr.json          # French strings
+│       │   ├── en.json          # English translations
+│       │   └── fr.json          # French translations
 │       └── brand/
 │           └── icon.png         # Integration icon
 ├── tests/
 │   ├── __init__.py
+│   ├── conftest.py             # Docker Compose fixture
 │   ├── test_api.py             # Tests for API client
+│   ├── test_api_aiohttp.py     # Simulated aiohttp portal tests
+│   ├── test_container_integration.py  # Optional Docker tests
+│   ├── test_config_flow.py     # Config flow tests
 │   ├── test_coordinator.py     # Tests for coordinator
-│   └── test_sensor.py          # Tests for sensors
+│   ├── test_options_flow.py    # Scan interval options tests
+│   ├── test_sensor.py          # Tests for sensors
+│   ├── test_translations.py    # Translation catalog tests
 │   └── requirements.txt        # Test dependencies
+├── docker-compose.yml          # Home Assistant test container
+├── .env.example                # Docker and test configuration example
 ├── requirements.txt            # Development dependencies
 ├── AGENTS.md                  # This file - for AI agents
 ├── README.md                  # User documentation
@@ -75,10 +84,7 @@ uv venv .venv
 source .venv/bin/activate
 
 # Install development dependencies
-uv pip install playwright pytest pytest-asyncio
-
-# Install Playwright browsers
-playwright install
+uv pip install -r requirements.txt pytest pytest-asyncio
 ```
 
 ### Install Home Assistant for Testing
@@ -105,7 +111,7 @@ uv run pytest tests/ -v --tb=short
 uv run pytest tests/test_api.py -v
 
 # Run specific test
-uv run pytest tests/test_api.py::test_async_login_success -v
+uv run pytest tests/test_api_aiohttp.py -v
 ```
 
 ### Run Linting/Type Checking
@@ -121,28 +127,30 @@ uv run pytest tests/test_api.py::test_async_login_success -v
 ### `custom_components/up_cesu/const.py`
 - Contains all constants used by the integration
 - Base URLs, configuration keys
-- **Important**: `UPDATE_INTERVAL = timedelta(hours=6)` (6 hours)
+- **Important**: `scan_interval_hours` is configurable in the options flow;
+  default: 6 hours, allowed range: 1–168 hours
 
 ### `custom_components/up_cesu/api.py`
-- **UpCesuClient**: Main client class using Playwright
-  - Handles authentication via form-based login
-  - Manages cookie consent (Cloudflare protection)
-  - Scrapes balance data from dashboard HTML
+- **UpCesuClient**: Main client class using `aiohttp.ClientSession`
+  - Gets the login form and preserves its cookies and CSRF token
+  - Submits the code CESU and password through the portal's HTTP form
+  - Calls the authenticated `dashboardSolde` JSON endpoint
+  - Handles double-encoded JSON and provides an HTML parsing fallback
 - **Authentication Flow**:
-  1. Navigate to login page
-  2. Handle Cloudflare cookie consent if present
-  3. Submit code CESU
-  4. Submit password
-  5. Extract balances from dashboard
+  1. GET the login page
+  2. Extract the form action and hidden CSRF fields
+  3. POST the code CESU and password
+  4. GET `/beneficiaire/dashboardSolde` with the authenticated session
+  5. Extract `montantEcesu` and `montantCesuPapier`
 - **Key Methods**:
   - `async_fetch()`: Main method to fetch balance data
-  - `_async_login()`: Handle authentication
-  - `_extract_balances()`: Parse HTML to extract balances
+  - `_parse_login_form()`: Extract the HTTP login form
+  - `_extract_balances_from_json()`: Parse balance JSON
 
 ### `custom_components/up_cesu/coordinator.py`
 - **UpCesuDataUpdateCoordinator**: Manages data updates
 - Inherits from Home Assistant's `DataUpdateCoordinator`
-- **Update Interval**: 6 hours (configurable)
+- **Update Interval**: `scan_interval_hours` option (default: 6 hours, range: 1–168)
 - **Key Methods**:
   - `_async_update_data()`: Fetch and update data
 
@@ -152,13 +160,16 @@ uv run pytest tests/test_api.py::test_async_login_success -v
 - **Key Features**:
   - Extracts values from coordinator data
   - Handles availability
+  - Uses `translation_key` values linked to `entity.sensor.*` in strings/translations
 
 ### `custom_components/up_cesu/config_flow.py`
 - **ConfigFlow**: Handles integration configuration via UI
 - **Key Features**:
-  - Validates credentials before creating config entry
+  - Registers with `domain=DOMAIN` and uses a password text selector
+  - Validates credentials with Home Assistant's shared aiohttp session
   - Sets unique ID based on code CESU
   - Prevents duplicate configurations
+  - Provides an options flow for `scan_interval_hours`; option changes reload the entry
 
 ### `custom_components/up_cesu/__init__.py`
 - Integration setup and teardown
@@ -181,8 +192,10 @@ uv run pytest tests/test_api.py::test_async_login_success -v
 ### Test Dependencies
 - pytest>=7.0.0
 - pytest-asyncio>=0.21.0
-- playwright>=1.40.0
+- aiohttp>=3.9.0
+- beautifulsoup4>=4.12.0
 - homeassistant (latest stable version)
+- requests (Docker container integration tests)
 
 ### Running Tests in CI
 ```yaml
@@ -201,10 +214,23 @@ jobs:
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
       - name: Install dependencies
         run: uv pip install -r tests/requirements.txt
-      - name: Install Playwright browsers
-        run: playwright install
       - name: Run tests
         run: uv run pytest tests/ -v
+```
+
+## 🐳 Docker Compose Tests
+
+Copy `.env.example` to `.env` and adjust `HA_PORT` and `HA_CONFIG_PATH` if needed.
+Start the test container with `docker compose up -d`; the integration is mounted
+from `custom_components/up_cesu` and no browser service is required.
+
+The container tests are opt-in with `RUN_HA_CONTAINER_TESTS=1`. The optional sensor
+test also needs `HA_LOGIN` and `HA_PASSWORD` for Home Assistant and an existing
+Up CESU config entry in `ha-config/`. Keep these separate from Up CESU `LOGIN` and
+`PASSWORD`. Run them with:
+
+```powershell
+uv run pytest tests/test_container_integration.py -v
 ```
 
 ## 🐛 Debugging
@@ -222,10 +248,10 @@ jobs:
 - **Debug**: Check logs for "Cloudflare", "cookie consent", "Login failed"
 - **Solution**: Verify credentials, check if Up CESU changed their login flow
 
-#### Playwright Issues
-- **Cause**: Missing browsers, timeout, headless mode issues
-- **Debug**: Check logs for "Playwright", "browser", "timeout"
-- **Solution**: Run `playwright install`, check Docker environment
+#### HTTP or Cloudflare Issues
+- **Cause**: Network timeout, Cloudflare challenge, or changed portal endpoints
+- **Debug**: Check logs for "Cloudflare", "HTTP", and "timeout"
+- **Solution**: Verify connectivity and check the login and `dashboardSolde` endpoints
 
 #### Sensors Showing as Unavailable
 - **Cause**: `coordinator.last_update_success` is False or `native_value` is None
@@ -258,12 +284,12 @@ jobs:
 2. **Use `uv` for package management** - Don't use pip directly
 3. **Activate the venv** before running commands
 4. **Install Home Assistant** for testing: `uv pip install homeassistant`
-5. **Install Playwright browsers**: `playwright install`
+5. **Install dependencies**: `uv pip install -r requirements.txt`
 6. **Run tests** to verify changes: `uv run pytest tests/ -v`
 
 ### Common Tasks:
 - **Adding a new sensor**: Update sensor descriptions in `sensor.py`
-- **Changing update frequency**: Change `UPDATE_INTERVAL` in `const.py`
+- **Changing update frequency**: Use the integration options flow (`scan_interval_hours`)
 - **Modifying authentication**: Update `api.py`
 - **Adding configuration options**: Update `config_flow.py` and `const.py`
 
@@ -281,56 +307,17 @@ jobs:
 
 ## 🐳 Docker Considerations
 
-### Playwright in Docker
-When running this integration in the official Home Assistant Docker container:
-
-1. **Playwright browsers** must be installed in the container
-2. **Required packages** in Dockerfile:
-   ```dockerfile
-   RUN apt-get update && apt-get install -y \
-       # Playwright dependencies
-       libnss3 \
-       libnspr4 \
-       libatk1.0-0 \
-       libatk-bridge2.0-0 \
-       libcups2 \
-       libdrm2 \
-       libdbus-1-3 \
-       libxkbcommon0 \
-       libatspi2.0-0 \
-       libxcomposite1 \
-       libxdamage1 \
-       libxfixes3 \
-       libxrandr2 \
-       libgbm1 \
-       libasound2 \
-       libpango-1.0-0 \
-       libcairo2 \
-   ```
-
-3. **Install Playwright browsers** during container build:
-   ```dockerfile
-   RUN playwright install chromium
-   ```
-
-4. **Set appropriate flags** for headless Chromium:
-   ```python
-   browser = await playwright.chromium.launch(
-       headless=True,
-       args=['--no-sandbox', '--disable-setuid-sandbox']
-   )
-   ```
+The integration uses only Python HTTP libraries and does not require Chromium,
+Playwright browsers, or additional system packages.
 
 ### Testing in Docker
-To test the integration in a Docker environment:
-```bash
-# Build custom Home Assistant image with Playwright
-docker build -t homeassistant-upcesu .
+The recommended test setup is the provided `docker-compose.yml`:
 
-# Run container
-docker run -d --name homeassistant \
-  -v /path/to/config:/config \
-  -v /path/to/UpCesuHomeAssistant/custom_components:/config/custom_components/up_cesu \
-  --restart unless-stopped \
-  homeassistant-upcesu
+```bash
+cp .env.example .env
+docker compose up -d
+docker compose down
 ```
+
+Home Assistant will install the Python requirements declared in `manifest.json`.
+The integration is mounted from `custom_components/up_cesu`; no browser service is needed.

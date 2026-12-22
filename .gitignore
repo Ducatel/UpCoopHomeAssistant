@@ -23,9 +23,6 @@ wheels/
 .installed.cfg
 *.egg
 
-# Playwright
-.playwright-mcp/
-
 # IDE
 .idea/
 .vscode/
@@ -44,3 +41,13 @@ Thumbs.db
 
 # Home Assistant
 config/
+ha-config/
+home-assistant.log
+home-assistant.log.*
+
+# pytest
+.pytest_cache/
+
+# coverage
+.coverage*
+htmlcov/

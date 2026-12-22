@@ -1,21 +1,43 @@
 {
-  "title": "Up CESU",
   "config": {
     "step": {
       "user": {
         "title": "Connect to Up CESU",
+        "description": "Enter your Up CESU code and password.",
         "data": {
-          "code_cesu": "Code CESU",
+          "code_cesu": "CESU code",
           "password": "Password"
         }
       }
     },
     "error": {
-      "cannot_connect": "Unable to connect to Up CESU",
-      "invalid_auth": "Invalid code CESU or password"
+      "cannot_connect": "Unable to connect to Up CESU.",
+      "invalid_auth": "Invalid CESU code or password.",
+      "unknown": "Unexpected error."
     },
     "abort": {
-      "already_configured": "This code CESU is already configured"
+      "already_configured": "This CESU code is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Up CESU options",
+        "description": "Choose how often the balances are refreshed.",
+        "data": {
+          "scan_interval_hours": "Refresh frequency (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "e_cesu_balance": {
+        "name": "e-CESU balance"
+      },
+      "paper_cesu_balance": {
+        "name": "Paper CESU balance"
+      }
     }
   }
 }

@@ -13,11 +13,17 @@ DOMAIN = "up_cesu"
 CONF_CODE_CESU = "code_cesu"  # User code CESU for Up authentication
 CONF_PASSWORD = "password"    # User password for Up authentication
 
-# How often to refresh data from the Up CESU website (default: every 6 hours)
-UPDATE_INTERVAL = timedelta(hours=6)
+# Scan interval options (expressed in hours)
+CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
+DEFAULT_SCAN_INTERVAL_HOURS = 6
+MIN_SCAN_INTERVAL_HOURS = 1
+MAX_SCAN_INTERVAL_HOURS = 168
+
+# Default refresh interval, kept for compatibility with existing callers
+UPDATE_INTERVAL = timedelta(hours=DEFAULT_SCAN_INTERVAL_HOURS)
 
 # Base URL for the Up CESU website
 BASE_URL = "https://monespace-cheque-domicile.up.coop/beneficiaire/"
 
-# Timeout for Playwright operations (in milliseconds)
-PLAYWRIGHT_TIMEOUT = 30000
+# Timeout for HTTP requests (in seconds)
+REQUEST_TIMEOUT = 30
