@@ -1,12 +1,12 @@
 {
   "domain": "up_cesu",
-  "name": "Up CESU",
+  "name": "Up.coop",
   "codeowners": [],
   "config_flow": true,
-  "documentation": "https://github.com/Ducatel/UpCesuHomeAssistant",
+  "documentation": "https://github.com/Ducatel/UpCoopHomeAssistant",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Ducatel/UpCesuHomeAssistant/issues",
+  "issue_tracker": "https://github.com/Ducatel/UpCoopHomeAssistant/issues",
   "version": "0.1.0",
   "requirements": [
     "aiohttp>=3.9.0",

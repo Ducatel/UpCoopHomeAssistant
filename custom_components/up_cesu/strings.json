@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Up CESU",
-        "description": "Enter your Up CESU code and password.",
+        "title": "Connect to Up.coop",
+        "description": "Enter your Up.coop CESU code and password.",
         "data": {
           "code_cesu": "CESU code",
           "password": "Password"
@@ -11,7 +11,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Unable to connect to Up CESU.",
+      "cannot_connect": "Unable to connect to Up.coop.",
       "invalid_auth": "Invalid CESU code or password.",
       "unknown": "Unexpected error."
     },
@@ -22,7 +22,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Up CESU options",
+        "title": "Up.coop options",
         "description": "Choose how often the balances are refreshed.",
         "data": {
           "scan_interval_hours": "Refresh frequency (hours)"

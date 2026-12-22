@@ -2,7 +2,7 @@
 
 Set ``RUN_HA_CONTAINER_TESTS=1`` to start the container. The sensor test also
 requires ``HA_LOGIN`` and ``HA_PASSWORD`` for a Home Assistant account and an
-existing Up CESU config entry in the bind-mounted configuration directory.
+existing Up.coop config entry in the bind-mounted configuration directory.
 Up CESU credentials remain in ``LOGIN`` and ``PASSWORD`` for the API tests.
 """
 

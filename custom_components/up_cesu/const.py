@@ -1,6 +1,6 @@
 """Constants for the Up CESU integration.
 
-This module defines constants used across the Up CESU Home Assistant integration,
+This module defines constants used across the Up.coop Home Assistant integration,
 including configuration keys and update intervals.
 """
 

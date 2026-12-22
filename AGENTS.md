@@ -1,10 +1,10 @@
-# Up CESU Home Assistant Integration - Agent Guide
+# Up.coop Home Assistant Integration - Agent Guide
 
 This document helps AI agents (like opencode) understand how to work with this repository.
 
 ## 📦 Project Overview
 
-This is a **custom Home Assistant integration** for **Up CESU**, a French service for managing CESU (Chèque Emploi Service Universel) balances. The integration allows users to monitor their e-CESU and paper CESU balances through Home Assistant sensors.
+This is a **custom Home Assistant integration** for **Up.coop**, a French service for managing CESU (Chèque Emploi Service Universel) balances. The integration allows users to monitor their e-CESU and paper CESU balances through Home Assistant sensors.
 
 ## 🛠️ Development Environment
 
@@ -34,7 +34,7 @@ This is a **custom Home Assistant integration** for **Up CESU**, a French servic
 ## 📁 Project Structure
 
 ```
-UpCesuHomeAssistant/
+UpCoopHomeAssistant/
 ├── custom_components/
 │   └── up_cesu/
 │       ├── __init__.py          # Integration setup/teardown
@@ -226,7 +226,7 @@ from `custom_components/up_cesu` and no browser service is required.
 
 The container tests are opt-in with `RUN_HA_CONTAINER_TESTS=1`. The optional sensor
 test also needs `HA_LOGIN` and `HA_PASSWORD` for Home Assistant and an existing
-Up CESU config entry in `ha-config/`. Keep these separate from Up CESU `LOGIN` and
+Up.coop config entry in `ha-config/`. Keep these separate from Up CESU `LOGIN` and
 `PASSWORD`. Run them with:
 
 ```powershell
@@ -301,8 +301,8 @@ uv run pytest tests/test_container_integration.py -v
 
 ## 📞 Support
 
-- **Issues**: https://github.com/Ducatel/UpCesuHomeAssistant/issues
-- **Documentation**: https://github.com/Ducatel/UpCesuHomeAssistant
+- **Issues**: https://github.com/Ducatel/UpCoopHomeAssistant/issues
+- **Documentation**: https://github.com/Ducatel/UpCoopHomeAssistant
 - **Home Assistant Community**: https://community.home-assistant.io/
 
 ## 🐳 Docker Considerations

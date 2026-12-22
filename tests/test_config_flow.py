@@ -1,4 +1,4 @@
-"""Tests for the Up CESU Home Assistant config flow."""
+"""Tests for the Up.coop Home Assistant config flow."""
 
 from __future__ import annotations
 

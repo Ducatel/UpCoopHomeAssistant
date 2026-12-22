@@ -148,7 +148,7 @@ def test_sensor_device_info():
     e_cesu_sensor = UpCesuSensor(coordinator, entry, e_cesu_desc)
     
     # Test device info
-    assert e_cesu_sensor.device_info["name"] == f"Up CESU {TEST_CODE_CESU}"
+    assert e_cesu_sensor.device_info["name"] == f"Up.coop {TEST_CODE_CESU}"
     assert e_cesu_sensor.device_info["manufacturer"] == "Up Coop"
     assert e_cesu_sensor.device_info["model"] == "Espace Bénéficiaire"
     

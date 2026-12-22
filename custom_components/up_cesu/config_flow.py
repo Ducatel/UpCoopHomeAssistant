@@ -114,7 +114,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
                 _LOGGER.debug("Creating config entry for code CESU: %s", user_input[CONF_CODE_CESU])
                 return self.async_create_entry(
-                    title=f"Up CESU ({user_input[CONF_CODE_CESU]})",
+                    title=f"Up.coop ({user_input[CONF_CODE_CESU]})",
                     data=user_input
                 )
 

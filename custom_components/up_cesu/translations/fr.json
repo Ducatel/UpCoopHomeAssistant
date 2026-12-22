@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connexion à Up CESU",
-        "description": "Saisissez votre code CESU et votre mot de passe.",
+        "title": "Connexion à Up.coop",
+        "description": "Saisissez votre code CESU Up.coop et votre mot de passe.",
         "data": {
           "code_cesu": "Code CESU",
           "password": "Mot de passe"
@@ -11,7 +11,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Impossible de se connecter à Up CESU.",
+      "cannot_connect": "Impossible de se connecter à Up.coop.",
       "invalid_auth": "Code CESU ou mot de passe invalide.",
       "unknown": "Erreur inattendue."
     },
@@ -22,7 +22,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Options Up CESU",
+        "title": "Options Up.coop",
         "description": "Choisissez la fréquence de mise à jour des soldes.",
         "data": {
           "scan_interval_hours": "Fréquence de rafraîchissement (heures)"

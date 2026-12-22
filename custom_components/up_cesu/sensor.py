@@ -144,7 +144,7 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
         # Set device information
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id)},
-            name=f"Up CESU {entry.data[CONF_CODE_CESU]}",
+            name=f"Up.coop {entry.data[CONF_CODE_CESU]}",
             manufacturer="Up Coop",
             model="Espace Bénéficiaire",
         )

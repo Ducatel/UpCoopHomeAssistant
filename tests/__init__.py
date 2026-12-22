@@ -1,1 +1,1 @@
-"""Tests for Up CESU Home Assistant integration."""
+"""Tests for Up.coop Home Assistant integration."""

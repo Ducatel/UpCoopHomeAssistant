@@ -1,4 +1,4 @@
-# Docker Compose configuration for Up CESU Home Assistant integration
+# Docker Compose configuration for Up.coop Home Assistant integration
 # The integration uses HTTP only; no browser service is required.
 
 services:

@@ -1,10 +1,10 @@
-# Up CESU Home Assistant Integration
+# Up.coop Home Assistant Integration
 
 [![HACS Default](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
-[![GitHub Release](https://img.shields.io/github/v/release/Ducatel/UpCesuHomeAssistant)](https://github.com/Ducatel/UpCesuHomeAssistant/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/Ducatel/UpCoopHomeAssistant)](https://github.com/Ducatel/UpCoopHomeAssistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A **custom Home Assistant integration** for monitoring your **Up CESU** balances (e-CESU and paper CESU) through sensors.
+A **custom Home Assistant integration** for monitoring your **Up.coop** CESU balances (e-CESU and paper CESU) through sensors.
 
 ## Features
 
@@ -29,22 +29,22 @@ A **custom Home Assistant integration** for monitoring your **Up CESU** balances
 
 1. Open HACS in your Home Assistant
 2. Go to **Integrations** tab
-3. Click **Add** and search for "Up CESU"
+3. Click **Add** and search for "Up.coop"
 4. Click **Install**
 5. Restart Home Assistant
-6. Add the integration via **Settings > Devices & Services > Add Integration > Up CESU**
+6. Add the integration via **Settings > Devices & Services > Add Integration > Up.coop**
 
 ### Option 2: Manual Installation
 
 1. Copy the `custom_components/up_cesu` directory to your Home Assistant `custom_components` directory
 2. Restart Home Assistant
-3. Add the integration via **Settings > Devices & Services > Add Integration > Up CESU**
+3. Add the integration via **Settings > Devices & Services > Add Integration > Up.coop**
 
 ## Configuration
 
 1. After installation, go to **Settings > Devices & Services**
 2. Click **Add Integration**
-3. Search for and select **Up CESU**
+3. Search for and select **Up.coop**
 4. Enter your **Code CESU** and **Password**
 5. Click **Submit**
 
@@ -61,7 +61,7 @@ The integration will validate your credentials and create two sensors:
 
 ### Rescan frequency
 
-Open **Settings > Devices & Services > Up CESU > Configure** to change the
+Open **Settings > Devices & Services > Up.coop > Configure** to change the
 **Refresh frequency (hours)** option. The default is **6 hours**, and the allowed
 range is **1 to 168 hours**. Saving the option reloads the integration so the new
 interval is applied without a Home Assistant restart.
@@ -149,7 +149,7 @@ Home Assistant is available on `http://localhost:8123` by default. Stop it with:
 docker compose down
 ```
 
-The `ha-config/` directory is persistent and is excluded from Git. To run the optional container tests, set `RUN_HA_CONTAINER_TESTS=1` in `.env`. The sensor test additionally requires `HA_LOGIN` and `HA_PASSWORD` and an existing Up CESU config entry in that directory; these Home Assistant credentials are separate from the Up CESU `LOGIN` and `PASSWORD` values.
+The `ha-config/` directory is persistent and is excluded from Git. To run the optional container tests, set `RUN_HA_CONTAINER_TESTS=1` in `.env`. The sensor test additionally requires `HA_LOGIN` and `HA_PASSWORD` and an existing Up.coop config entry in that directory; these Home Assistant credentials are separate from the Up CESU `LOGIN` and `PASSWORD` values.
 
 ## Development
 
@@ -187,7 +187,7 @@ uv run pytest tests/test_container_integration.py -v
 ### Project Structure
 
 ```
-UpCesuHomeAssistant/
+UpCoopHomeAssistant/
 ├── custom_components/
 │   └── up_cesu/
 │       ├── __init__.py          # Integration setup/teardown
@@ -240,8 +240,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/Ducatel/UpCesuHomeAssistant/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/Ducatel/UpCesuHomeAssistant/discussions)
+- **Issues**: [GitHub Issues](https://github.com/Ducatel/UpCoopHomeAssistant/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Ducatel/UpCoopHomeAssistant/discussions)
 - **Home Assistant Community**: [Community Forum](https://community.home-assistant.io/)
 
 ## Credits
