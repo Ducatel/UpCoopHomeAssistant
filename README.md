@@ -1,6 +1,6 @@
 # Up.coop for Home Assistant
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
+[![codecov](https://codecov.io/gh/Ducatel/UpCoopHomeAssistant/graph/badge.svg?token=2NGN1WWL35)](https://codecov.io/gh/Ducatel/UpCoopHomeAssistant)
 [![GitHub Release](https://img.shields.io/github/v/release/Ducatel/UpCoopHomeAssistant)](https://github.com/Ducatel/UpCoopHomeAssistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 

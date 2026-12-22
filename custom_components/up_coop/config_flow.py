@@ -10,7 +10,6 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -104,7 +103,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except UpCesuApiError as e:
                 _LOGGER.error("API error during validation: %s", e)
                 errors["base"] = "cannot_connect"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Unexpected validation errors are reported as "unknown".
                 _LOGGER.error("Unexpected error during validation: %s", e)
                 errors["base"] = "unknown"
             else:

@@ -8,11 +8,10 @@ login form respectively.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import unescape
 from typing import Any
 from urllib.parse import urljoin
@@ -95,7 +94,7 @@ class UpCesuClient:
                 return await self._async_fetch(session)
         except UpCesuApiError:
             raise
-        except (asyncio.TimeoutError, aiohttp.ClientError) as err:
+        except (TimeoutError, aiohttp.ClientError) as err:
             raise UpCesuApiError(f"Error fetching Up CESU data: {err}") from err
         except Exception as err:
             # Do not include the response body or credentials in errors: the
@@ -221,7 +220,7 @@ class UpCesuClient:
         balances = {
             "e_cesu_balance": _json_amount(data.get("montantEcesu")),
             "paper_cesu_balance": _json_amount(data.get("montantCesuPapier")),
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
         }
         return balances
 
@@ -234,7 +233,7 @@ class UpCesuClient:
             key: cls._extract_balance(soup, label, labels)
             for key, label in _BALANCE_LABELS.items()
         }
-        balances["generated_at"] = datetime.now(timezone.utc).isoformat()
+        balances["generated_at"] = datetime.now(UTC).isoformat()
         return balances
 
     @staticmethod

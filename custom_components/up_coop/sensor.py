@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -24,7 +25,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from typing import Any
 
 from .const import CONF_CODE_CESU, DOMAIN
 from .coordinator import UpCesuDataUpdateCoordinator
@@ -187,7 +187,8 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
 
             # Fallback for unknown keys
             return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Keep the sensor unavailable if coordinator data is malformed.
             _LOGGER.error("Error calculating native_value for sensor %s: %s", self.unique_id, e)
             return None
 
@@ -203,7 +204,8 @@ class UpCesuSensor(CoordinatorEntity[UpCesuDataUpdateCoordinator], SensorEntity)
                 "last_updated": self.coordinator.data.get("generated_at"),
                 "code_cesu": self._code_cesu,
             }
-        except Exception:
+        except Exception:  # noqa: BLE001
+            # Attributes are optional when coordinator data is unavailable.
             return None
 
 
