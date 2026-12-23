@@ -41,6 +41,11 @@
       "last_update": {
         "name": "Up.coop last update"
       }
+    },
+    "button": {
+      "refresh": {
+        "name": "Force update"
+      }
     }
   }
 }

@@ -278,6 +278,10 @@ uv run pytest tests/test_container_integration.py -v
 5. Create GitHub release
 6. Submit to HACS (if applicable)
 
+### 🎉 Release Titles and Descriptions
+
+When asked for help publishing a release, provide **10 possible release titles**, each with its own **description**. Write the titles and descriptions in **English**, using a **joyful tone** and **emojis**.
+
 ## 🤖 AI Agent Tips
 
 ### When Working on This Repo:

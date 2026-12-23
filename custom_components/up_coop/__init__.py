@@ -1,7 +1,7 @@
 """Up CESU integration for Home Assistant.
 
 This integration fetches e-CESU and paper CESU balance data from Up CESU
-and exposes it as sensors in Home Assistant.
+and exposes it as sensors and a manual refresh button in Home Assistant.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from .coordinator import UpCesuDataUpdateCoordinator
 # Logger for this integration
 _LOGGER = logging.getLogger(__name__)
 
-# Platforms supported by this integration (only sensors for now)
-PLATFORMS = [Platform.SENSOR]
+# Platforms supported by this integration
+PLATFORMS = [Platform.SENSOR, Platform.BUTTON]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
