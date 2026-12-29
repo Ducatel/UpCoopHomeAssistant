@@ -182,6 +182,14 @@ uv run pytest tests/test_api.py::test_real_api_call -v -s
 uv run pytest tests/test_container_integration.py -v
 ```
 
+## Changelog
+
+### 0.2.1 — 2026-12-29
+
+- Added a Home Assistant reauthentication flow for changed Up.coop passwords.
+- Preserved authentication failures during initial setup so reauthentication starts correctly.
+- Added English and French reauthentication translations and regression tests.
+
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
