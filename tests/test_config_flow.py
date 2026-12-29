@@ -6,8 +6,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.selector import TextSelector, TextSelectorType
 
+from custom_components.up_coop.api import UpCesuApiError, UpCesuAuthenticationError
 from custom_components.up_coop.config_flow import ConfigFlow
 from custom_components.up_coop.const import CONF_CODE_CESU, CONF_PASSWORD, DOMAIN
 
@@ -53,3 +55,98 @@ async def test_validation_uses_home_assistant_session():
         "test-code", "test-password", session=session
     )
     client.async_fetch.assert_awaited_once()
+
+
+def make_reauth_flow() -> tuple[ConfigFlow, MagicMock]:
+    """Create a reauthentication flow linked to an existing config entry."""
+    entry = MagicMock(spec=config_entries.ConfigEntry)
+    entry.entry_id = "entry-1"
+    entry.title = "Up.coop (test-code)"
+    entry.data = {
+        CONF_CODE_CESU: "test-code",
+        CONF_PASSWORD: "old-password",
+    }
+    flow = ConfigFlow()
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_known_entry.return_value = entry
+    flow.context = {
+        "source": config_entries.SOURCE_REAUTH,
+        "entry_id": entry.entry_id,
+    }
+    return flow, entry
+
+
+@pytest.mark.asyncio
+async def test_reauth_starts_with_password_only_confirmation():
+    """The reauth flow must ask for a new password without changing the CESU code."""
+    flow, entry = make_reauth_flow()
+
+    result = await flow.async_step_reauth(entry.data)
+
+    assert result["type"] == FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+    fields = {
+        key.schema: validator for key, validator in result["data_schema"].schema.items()
+    }
+    assert set(fields) == {CONF_PASSWORD}
+    assert isinstance(fields[CONF_PASSWORD], TextSelector)
+    assert fields[CONF_PASSWORD].config["type"] == TextSelectorType.PASSWORD
+
+
+@pytest.mark.asyncio
+async def test_reauth_confirm_validates_and_updates_existing_entry():
+    """A valid new password must be saved on the existing entry and reloaded."""
+    flow, entry = make_reauth_flow()
+    abort_result = {
+        "type": FlowResultType.ABORT,
+        "reason": "reauth_successful",
+    }
+
+    with (
+        patch.object(flow, "_async_validate_input", new=AsyncMock()) as validate,
+        patch.object(
+            flow, "async_update_reload_and_abort", return_value=abort_result
+        ) as update,
+    ):
+        result = await flow.async_step_reauth_confirm(
+            {CONF_PASSWORD: "new-password"}
+        )
+
+    validate.assert_awaited_once_with(
+        {CONF_CODE_CESU: "test-code", CONF_PASSWORD: "new-password"}
+    )
+    update.assert_called_once_with(
+        entry, data_updates={CONF_PASSWORD: "new-password"}
+    )
+    assert result is abort_result
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("exception", "expected_error"),
+    [
+        (UpCesuAuthenticationError("bad credentials"), "invalid_auth"),
+        (UpCesuApiError("portal unavailable"), "cannot_connect"),
+        (RuntimeError("unexpected"), "unknown"),
+    ],
+)
+async def test_reauth_confirm_keeps_form_on_validation_error(
+    exception, expected_error
+):
+    """Failed validation must show an error without updating the entry."""
+    flow, _ = make_reauth_flow()
+
+    with (
+        patch.object(
+            flow, "_async_validate_input", new=AsyncMock(side_effect=exception)
+        ),
+        patch.object(flow, "async_update_reload_and_abort") as update,
+    ):
+        result = await flow.async_step_reauth_confirm(
+            {CONF_PASSWORD: "new-password"}
+        )
+
+    assert result["type"] == FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+    assert result["errors"] == {"base": expected_error}
+    update.assert_not_called()

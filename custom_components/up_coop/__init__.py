@@ -11,7 +11,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 from .const import DOMAIN
 from .coordinator import UpCesuDataUpdateCoordinator
@@ -34,6 +34,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         bool: True if setup was successful.
 
     Raises:
+        ConfigEntryAuthFailed: If the saved credentials are no longer valid.
         ConfigEntryNotReady: If initial data fetch fails (e.g., API unavailable).
     """
     _LOGGER.debug("Starting async_setup_entry for Up CESU (entry_id: %s)", entry.entry_id)
@@ -50,6 +51,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Fetch initial data to validate the configuration
         await coordinator.async_config_entry_first_refresh()
         _LOGGER.debug("First refresh completed successfully")
+    except ConfigEntryAuthFailed:
+        raise
     except Exception as err:
         _LOGGER.error("Failed to retrieve Up CESU data: %s", err)
         raise ConfigEntryNotReady(f"Unable to retrieve Up CESU data: {err}") from err

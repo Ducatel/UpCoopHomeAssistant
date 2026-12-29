@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 from custom_components.up_coop import (
     PLATFORMS,
@@ -71,6 +71,27 @@ async def test_setup_entry_raises_not_ready_when_first_refresh_fails():
         return_value=coordinator,
     ):
         with pytest.raises(ConfigEntryNotReady, match="portal unavailable"):
+            await async_setup_entry(hass, entry)
+
+    assert DOMAIN not in hass.data
+    hass.config_entries.async_forward_entry_setups.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_setup_entry_propagates_authentication_failure():
+    """An authentication failure must start reauth instead of retrying old credentials."""
+    hass = make_hass()
+    entry = make_entry()
+    coordinator = MagicMock()
+    coordinator.async_config_entry_first_refresh = AsyncMock(
+        side_effect=ConfigEntryAuthFailed("invalid credentials")
+    )
+
+    with patch(
+        "custom_components.up_coop.UpCesuDataUpdateCoordinator",
+        return_value=coordinator,
+    ):
+        with pytest.raises(ConfigEntryAuthFailed, match="invalid credentials"):
             await async_setup_entry(hass, entry)
 
     assert DOMAIN not in hass.data

@@ -8,6 +8,13 @@
           "code_cesu": "CESU code",
           "password": "Password"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Up.coop",
+        "description": "Enter your new Up.coop password.",
+        "data": {
+          "password": "New password"
+        }
       }
     },
     "error": {

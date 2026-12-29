@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.up_coop.const import CONF_SCAN_INTERVAL_HOURS
+from custom_components.up_coop.const import CONF_PASSWORD, CONF_SCAN_INTERVAL_HOURS
 from custom_components.up_coop.sensor import DESCRIPTIONS
 
 
@@ -65,3 +65,12 @@ def test_options_have_translations_in_all_catalogs():
         options = load_catalog(catalog_name)["options"]
         data = options["step"]["init"]["data"]
         assert data[CONF_SCAN_INTERVAL_HOURS]
+
+
+def test_reauth_confirm_has_translations_in_all_catalogs():
+    """The new-password form must be labelled in every language."""
+    for catalog_name in ("strings.json", "translations/en.json", "translations/fr.json"):
+        step = load_catalog(catalog_name)["config"]["step"]["reauth_confirm"]
+        assert step["title"]
+        assert step["description"]
+        assert step["data"][CONF_PASSWORD]

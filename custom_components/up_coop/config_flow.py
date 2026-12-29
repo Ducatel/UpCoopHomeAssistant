@@ -125,6 +125,51 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors
         )
 
+    async def async_step_reauth(
+        self, entry_data: dict[str, Any]
+    ) -> config_entries.ConfigFlowResult:
+        """Handle reauthentication when the saved credentials expire."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Validate and save a new password for the existing config entry."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+
+        if user_input is not None:
+            password = user_input[CONF_PASSWORD]
+            data = {**entry.data, CONF_PASSWORD: password}
+            try:
+                await self._async_validate_input(data)
+            except UpCesuAuthenticationError as e:
+                _LOGGER.error("Reauthentication failed: %s", e)
+                errors["base"] = "invalid_auth"
+            except UpCesuApiError as e:
+                _LOGGER.error("API error during reauthentication: %s", e)
+                errors["base"] = "cannot_connect"
+            except Exception as e:  # noqa: BLE001
+                _LOGGER.error("Unexpected error during reauthentication: %s", e)
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={CONF_PASSWORD: password},
+                )
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_PASSWORD): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
     async def _async_validate_input(self, data: dict[str, Any]) -> None:
         """Validate user input by testing the connection.
 
