@@ -12,7 +12,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
@@ -183,7 +183,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         client = UpCesuClient(
             data[CONF_CODE_CESU],
             data[CONF_PASSWORD],
-            session=async_get_clientsession(self.hass),
+            session=async_create_clientsession(self.hass),
         )
         await client.async_fetch()
 

@@ -30,8 +30,8 @@ def test_config_flow_domain_and_password_selector():
 
 
 @pytest.mark.asyncio
-async def test_validation_uses_home_assistant_session():
-    """Credential validation must use Home Assistant's shared HTTP session."""
+async def test_validation_uses_isolated_session():
+    """Credential validation must use a session with its own cookie jar."""
     flow = ConfigFlow()
     flow.hass = MagicMock()
     session = MagicMock()
@@ -39,9 +39,9 @@ async def test_validation_uses_home_assistant_session():
 
     with (
         patch(
-            "custom_components.up_coop.config_flow.async_get_clientsession",
+            "custom_components.up_coop.config_flow.async_create_clientsession",
             return_value=session,
-        ),
+        ) as create_session,
         patch(
             "custom_components.up_coop.config_flow.UpCesuClient",
             return_value=client,
@@ -51,6 +51,7 @@ async def test_validation_uses_home_assistant_session():
             {CONF_CODE_CESU: "test-code", CONF_PASSWORD: "test-password"}
         )
 
+    create_session.assert_called_once_with(flow.hass)
     client_class.assert_called_once_with(
         "test-code", "test-password", session=session
     )
