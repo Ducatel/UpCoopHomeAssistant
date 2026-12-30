@@ -3,6 +3,8 @@
 [![codecov](https://codecov.io/gh/Ducatel/UpCoopHomeAssistant/graph/badge.svg?token=2NGN1WWL35)](https://codecov.io/gh/Ducatel/UpCoopHomeAssistant)
 [![GitHub Release](https://img.shields.io/github/v/release/Ducatel/UpCoopHomeAssistant)](https://github.com/Ducatel/UpCoopHomeAssistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Validate](https://github.com/Ducatel/UpCoopHomeAssistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Ducatel/UpCoopHomeAssistant/actions/workflows/validate.yml)
+![Installations](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=installations&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=%24.up_coop.total)
 
 Keep your Up.coop CESU balances close at hand! 🌞 This custom Home Assistant integration turns your e-CESU and paper CESU balances into friendly sensors, with a little extra health monitoring on the side.
 
@@ -24,6 +26,8 @@ Keep your Up.coop CESU balances close at hand! 🌞 This custom Home Assistant i
 - `aiohttp` and `beautifulsoup4`, installed automatically by Home Assistant
 
 ## Installation
+
+[![Add to Home assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ducatel&repository=UpCoopHomeAssistant&category=integration)
 
 ### Option 1: Via HACS (recommended)
 
@@ -183,6 +187,11 @@ uv run pytest tests/test_container_integration.py -v
 ```
 
 ## Changelog
+
+### 0.2.2 — 2026-12-30
+
+- Used a dedicated HTTP session for Up.coop login during setup and reauthentication, keeping portal cookies separate from Home Assistant's shared session.
+- Added a regression test for the isolated validation session.
 
 ### 0.2.1 — 2026-12-29
 
