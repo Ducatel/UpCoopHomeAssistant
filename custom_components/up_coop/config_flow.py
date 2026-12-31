@@ -188,7 +188,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await client.async_fetch()
 
 
-class UpCesuOptionsFlow(config_entries.OptionsFlow):
+class UpCesuOptionsFlow(config_entries.OptionsFlowWithReload):
     """Options flow for the Up CESU integration."""
 
     @callback

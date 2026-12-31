@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, OptionsFlowWithReload
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 import voluptuous as vol
@@ -16,7 +16,6 @@ try:
 except ImportError:  # Home Assistant versions using voluptuous directly
     ProbatioInvalid = vol.Invalid
 
-from custom_components.up_coop import _async_update_listener
 from custom_components.up_coop.config_flow import ConfigFlow, UpCesuOptionsFlow
 from custom_components.up_coop.const import (
     CONF_CODE_CESU,
@@ -50,10 +49,10 @@ def make_entry(options: dict | None = None) -> MagicMock:
 
 def test_config_flow_returns_options_flow():
     """The config flow must expose the scan interval options flow."""
-    assert isinstance(
-        ConfigFlow.async_get_options_flow(MagicMock(spec=ConfigEntry)),
-        UpCesuOptionsFlow,
-    )
+    options_flow = ConfigFlow.async_get_options_flow(MagicMock(spec=ConfigEntry))
+
+    assert isinstance(options_flow, UpCesuOptionsFlow)
+    assert isinstance(options_flow, OptionsFlowWithReload)
 
 
 def test_options_schema_default_conversion_and_bounds():
@@ -108,16 +107,3 @@ def test_coordinator_uses_configured_scan_interval(options, expected_hours):
         MagicMock(spec=HomeAssistant), make_entry(options)
     )
     assert coordinator.update_interval == timedelta(hours=expected_hours)
-
-
-@pytest.mark.asyncio
-async def test_options_update_listener_reloads_entry():
-    """A saved option must trigger a reload so the new interval takes effect."""
-    hass = MagicMock(spec=HomeAssistant)
-    hass.config_entries.async_reload = AsyncMock()
-    entry = MagicMock(spec=ConfigEntry)
-    entry.entry_id = "test-entry"
-
-    await _async_update_listener(hass, entry)
-
-    hass.config_entries.async_reload.assert_awaited_once_with("test-entry")

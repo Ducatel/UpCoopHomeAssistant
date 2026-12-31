@@ -25,10 +25,9 @@ def make_hass() -> MagicMock:
 
 
 def make_entry() -> MagicMock:
-    """Create a config entry mock with update-listener support."""
+    """Create a config entry mock."""
     entry = MagicMock()
     entry.entry_id = "entry-1"
-    entry.add_update_listener.return_value = "remove-listener"
     return entry
 
 
@@ -47,8 +46,8 @@ async def test_setup_entry_stores_coordinator_and_forwards_platforms():
         assert await async_setup_entry(hass, entry) is True
 
     coordinator_class.assert_called_once_with(hass, entry)
-    entry.add_update_listener.assert_called_once()
-    entry.async_on_unload.assert_called_once_with("remove-listener")
+    entry.add_update_listener.assert_not_called()
+    entry.async_on_unload.assert_not_called()
     coordinator.async_config_entry_first_refresh.assert_awaited_once_with()
     assert hass.data[DOMAIN][entry.entry_id] is coordinator
     hass.config_entries.async_forward_entry_setups.assert_awaited_once_with(
