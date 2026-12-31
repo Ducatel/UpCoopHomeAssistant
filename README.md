@@ -188,6 +188,12 @@ uv run pytest tests/test_container_integration.py -v
 
 ## Changelog
 
+### 0.2.3 — 2026-12-31
+
+- Removed the config-entry update listener and switched to `OptionsFlowWithReload` to avoid duplicate reloads and warnings after reauthentication.
+- Preserved automatic reloading when the scan interval options are saved.
+- Updated regression tests for the new reload behavior.
+
 ### 0.2.2 — 2026-12-30
 
 - Used a dedicated HTTP session for Up.coop login during setup and reauthentication, keeping portal cookies separate from Home Assistant's shared session.
